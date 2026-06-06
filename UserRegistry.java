@@ -4,60 +4,78 @@ import java.util.LinkedList;
 import java.util.Scanner;
 
 public class UserRegistry {
-    LinkedList<UserIdentifier> linkedList = new LinkedList<>();
-    UserIdentifier identifier = new UserIdentifier();
-    User user = new User();
+    LinkedList<User> linkedList = new LinkedList<>();
     public byte id = 1;
-    boolean c;
+    boolean success;
 
     public void registerUser(String login, String password) {
-        UserIdentifier identifier_user = new UserIdentifier();
-        if(login.equals(identifier.name)) {
-            System.out.println("Користувач " + login + " вже є у списку");
-        } else {
-        identifier_user.name = login;
-        identifier_user.setNum(id);
-        user.setPassword(password);
-        linkedList.add(identifier_user);
-        id++;
-        System.out.println("Ви успішно зареєструвалися");
-        user.setLastLoginDate(LocalDateTime.now());
-        System.out.println(LocalDateTime.now());
-        identifier = identifier_user;
+        for (User user : linkedList) {
+            if (user.name != null && user.name.name != null && user.name.name.equals(login)) {
+                System.out.println("Користувач " + login + " вже є у списку");
+                return;
+            }
         }
+        User user = new User();
+        UserIdentifier userIdentifier = new UserIdentifier();
+        userIdentifier.name = login;
+        userIdentifier.setNum(id);
+        user.name = userIdentifier;
+        user.setPassword(password);
+        user.setLastLoginDate(LocalDateTime.now());
+        user.setLoggedIn(false);
+        linkedList.add(user);
+        id++;
+        System.out.println("Ви успішно зареєстровалися");
+        System.out.println(LocalDateTime.now());
     }
     public void loginUser(String login, String password) {
-        if(!login.equals(identifier.name) || !password.equals(user.getPassword())) {
-            System.out.println("Неможливо ідентифікувати або аутентифікувати користувача");
-        } else {
-            System.out.println("Ви успішно увійшли в систему");
-            user.setLoggedIn(true);
-            System.out.println("Користувач онлайн");
+        for (User user : linkedList) {
+            if (user.name != null && login.equals(user.name.name)) {
+                if (password.equals(user.getPassword())) {
+                    System.out.println("Ви успішно увійшли в систему");
+                    user.setLoggedIn(true);
+                    System.out.println("Користувач онлайн");
+                    return;
+                } else {
+                    System.out.println("Невірний пароль");
+                    return;
+                }
+            }
         }
+        System.out.println("Неможливо ідентифікувати або аутентифікувати користувача");
     }
     public void logoutUser(byte userId) {
-        id = userId;
-        user.setLoggedIn(false);
-        System.out.println("Ви вийшли з системи");
+        for (User user : linkedList) {
+            if (user.getId() != null && user.getId().getNum() == userId) {
+                user.setLoggedIn(false);
+                System.out.println("Ви вийшли з системи");
+                return;
+            }
+        }
+        System.out.println("Користувача не знайдено");
     }
     public void isUserRegistered(String login) {
-        if(login.equals(identifier.name)) {
-            System.out.println("Користувач " + login + " зареєстрований");
-        } else {
-            System.out.println("Такий користувач не зареєстрований");
+        for (User user : linkedList) {
+            if (user.name != null && login.equals(user.name.name)) {
+                System.out.println("Користувач " + login + " зареєстрований");
+                return;
+            }
         }
+        System.out.println("Такий користувач не зареєстрований");
     }
     public void removeUser(byte Id) {
-        id = Id;
-        identifier.setNum(Integer.parseInt(""));
-        identifier.name = "";
-        user.setLoggedIn(false);
+        for (User user : linkedList) {
+            if (user.getId() != null && user.getId().getNum() == Id) {
+                linkedList.remove(user);
+                System.out.println("Користувача успішно видалено");
+                return;
+            }
+        }
+        System.out.println("Користувача не знайдено");
     }
     public void displayAllUsers() {
-        int i = 0;
-        for (var usernames : linkedList) {
-            i++;
-            System.out.print("|" + i + ". " + usernames.name + " " + user.isLoggedIn() + "| ");
+        for (User user : linkedList) {
+            System.out.print("|" + user.name + " " + user.isLoggedIn() + "| ");
         }
         System.out.println();
     }
@@ -79,37 +97,37 @@ public class UserRegistry {
             System.out.println(i);
         }
         User us = new User();
-       UserSort sort = (user, user1) -> {
-           us.compare(user.name, user1.name);
-           return c = true;
-           };
-        System.out.println(sort.sort(user,us));
-        }
-        public void getFiltered() {
-            FilterUser filterUser = user -> {
-                LocalDateTime dateTime = LocalDateTime.of(2025, 1, 1, 1, 0, 0);
-                for (var i : linkedList) {
-                    if (user.getLastLoginDate().isBefore(dateTime)) {
-                        System.out.println(i.name + " " + user.getLastLoginDate());
-                        c = true;
-                    }
-                    else {
-                        c = false;
-                    }
+        UserSort sort = (user, user1) -> {
+            us.compare(user.name, user1.name);
+            return success = true;
+        };
+        System.out.println(sort.sort(linkedList.element(),us));
+    }
+    public void getFiltered() {
+        FilterUser filterUser = user -> {
+            LocalDateTime dateTime = LocalDateTime.of(2025, 1, 1, 1, 0, 0);
+            for (var i : linkedList) {
+                if (user.getLastLoginDate().isBefore(dateTime)) {
+                    System.out.println(i.name + " " + user.getLastLoginDate());
+                    success = true;
                 }
-                return c;
-            };
-            System.out.println(filterUser.filter(user));
-        }
-        public void write_file() {
-            try (ObjectOutputStream outputStream = new ObjectOutputStream(new FileOutputStream("Data.file")))
-            {
-                outputStream.writeObject(linkedList);
-
-            } catch (IOException e) {
+                else {
+                    success = false;
+                }
             }
+            return success;
+        };
+        System.out.println(filterUser.filter(linkedList.element()));
+    }
+    public void write_file() {
+        try (ObjectOutputStream outputStream = new ObjectOutputStream(new FileOutputStream("Data.file")))
+        {
+            outputStream.writeObject(linkedList);
+
+        } catch (IOException e) {
         }
-        public void read_file() {
+    }
+    public void read_file() {
         try (ObjectInputStream objectInputStream = new ObjectInputStream(new FileInputStream("Data.file"))){
             System.out.print(objectInputStream.readObject() + "\n");
         } catch (FileNotFoundException e) {
@@ -119,5 +137,5 @@ public class UserRegistry {
         } catch (ClassNotFoundException e) {
             throw new RuntimeException(e);
         }
-        }
+    }
 }

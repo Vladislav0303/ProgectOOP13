@@ -1,8 +1,9 @@
+import java.io.Serializable;
 import java.time.LocalDateTime;
 import java.util.Comparator;
 import java.util.Objects;
 
-public class User implements Comparator{
+public class User implements Comparator, Serializable {
     public UserIdentifier name;
     private UserIdentifier id;
     private String password;
@@ -54,5 +55,19 @@ public class User implements Comparator{
         if (o == null || getClass() != o.getClass()) return false;
         User user = (User) o;
         return Objects.equals(name, user.name) && Objects.equals(id, user.id);
+    }
+
+    @Override
+    public String toString() {
+        return "User{" +
+                "name=" + name;
+    }
+
+    public UserIdentifier getName() {
+        return name;
+    }
+
+    public void setName(UserIdentifier name) {
+        this.name = name;
     }
 }
