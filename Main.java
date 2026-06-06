@@ -3,7 +3,6 @@ import java.util.Scanner;
 public class Main {
     public static void main(String[] args) {
         UserRegistry userRegistry = new UserRegistry();
-        User user = new User();
         Scanner sc = new Scanner(System.in);
         while (true) {
         System.out.println("Оберіть дію: ");
